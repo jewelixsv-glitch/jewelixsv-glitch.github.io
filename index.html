@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jewel-ixsv</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="Diseño sin título (2) (1).png" type="image/x-icon" />
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            background-color: #f4f4f4;
+            color: #333;
+            font-size: 1rem; /* Tamaño base para todo el cuerpo */
+        }
+/* css del madal para la imagen del producto al aser clikc */
+
+       .image-modal {
+    display: none;
+    position: fixed;
+    z-index: 1001; /* ¡Clave! Mayor que el header */
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    padding-top: 80px; /* Ajusta a la altura del header */
+    background-color: rgba(0, 0, 0, 0.9);
+    overflow: auto;
+      margin: 100px auto 0; /* 80px de margen superior (ajusta según la altura del header) */
+}
+
+.modal-content {
+    margin: auto;
+    display: block;
+    max-width: 90%;
+    max-height: 80vh;
+}
+
+.close-modal {
+    position: absolute;
+    top: 80px; /* Igual que padding-top */
+    right: 35px;
+    color: white;
+    font-size: 40px;
+    cursor: pointer;
+}
+
+
+.product-title {
+  height: auto; /* Permite que crezca según el texto */
+  white-space: normal; /* Permite saltos de línea */
+  overflow: visible; /* Asegura que no se corte */
+}
+
+        .gallery-thumbnail {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 5px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .gallery-thumbnail:hover {
+            transform: scale(1.05);
+            border-color: #ff6b6b;
+        }
+
+        .gallery-thumbnail.active {
+            border-color: #ff6b6b;
+            transform: scale(1.05);
+            box-shadow: 0 0 10px rgba(255, 107, 107, 0.5);
+        }
+
+        .thumbnail-list {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .product-detail {
+            display: none;
+            padding: 20px;
+        }
+
+        .detail-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .detail-images {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .main-image img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 10px;
+        }
+
+        .detail-info {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .product-price, .product-actions {
+            margin: 10px 0;
+            font-size: 1rem; /* Tamaño para precios y acciones */
+        }
+
+        .products {
+            display: grid;
+            gap: 20px;
+        }
+
+        .product-card {
+            background: #fff;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            text-align: center;
+            padding: 10px;
+            width: 100%;
+        }
+
+        .product-image img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 5px;
+        }
+
+        .product-info h3 {
+            font-size: 1.2rem;
+            margin: 10px 0;
+        }
+
+        .product-price {
+            font-size: 1.1rem;
+            color: #e74c3c;
+            font-weight: bold;
+        }
+
+        .product-actions button {
+            padding: 8px 15px;
+            margin: 5px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            background-color: #3498db;
+            color: white;
+            font-size: 0.9rem;
+        }
+
+        .product-actions button:hover {
+            background-color: #2980b9;
+        }
+
+        /* Media Queries para responsividad */
+        @media (max-width: 768px) {
+            .detail-container {
+                flex-direction: column;
+            }
+            .main-image img {
+                max-width: 100%;
+                height: auto;
+            }
+            .gallery-thumbnail {
+                width: 50px;
+                height: 50px;
+            }
+            .thumbnail-list {
+                justify-content: center;
+            }
+            .detail-info {
+                padding: 0;
+            }
+            h1 {
+                font-size: 2rem; /* Reducir título principal en tablets */
+            }
+            h2 {
+                font-size: 1.5rem; /* Reducir título de detalle en tablets */
+            }
+            p, .product-price, .product-actions {
+                font-size: 0.95rem; /* Reducir texto general en tablets */
+            }
+            button {
+                font-size: 1rem; /* Reducir tamaño de botones en tablets */
+            }
+            .products {
+                grid-template-columns: repeat(2, 1fr); /* 2 columnas en tablets */
+            }
+            .product-card {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .gallery-thumbnail {
+                width: 40px;
+                height: 40px;
+            }
+            .main-image img {
+                max-width: 100%;
+                height: auto;
+            }
+            h1 {
+                font-size: 1.5rem; /* Reducir más en móviles */
+            }
+            h2 {
+                font-size: 1.2rem; /* Reducir más en móviles */
+            }
+            p, .product-price, .product-actions {
+                font-size: 0.9rem; /* Reducir más en móviles */
+            }
+            button {
+                font-size: 0.95rem; /* Reducir más en móviles */
+            }
+            .products {
+                grid-template-columns: repeat(2, 1fr); /* 2 columnas en móviles */
+            }
+            .product-card {
+                width: 100%;
+            }
+        }
+
+        /* Diseño vertical para miniaturas en pantallas grandes */
+        @media (min-width: 769px) {
+            .thumbnail-list {
+                flex-direction: column;
+                align-items: center;
+                gap: 15px;
+                max-width: 70px;
+                margin: 10px auto;
+            }
+            .gallery-thumbnail {
+                width: 60px;
+                height: 60px;
+            }
+            .products {
+                grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); /* Diseño original web */
+            }
+            .product-card {
+                width: 100%;
+            }
+        }
+
+        .glass {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow : 0 10px 30px rgba(0, 0, 0, 0.4);
+      border-radius: 10px;
+      padding: 20px;
+      backdrop-filter: blur(10px);
+      text-align: center;
+      
+      z-index: 1;
+    }
+    </style>
+</head>
+<body>
+    <!-- Pantalla de introducción mejorada -->
+     <!--
+  ========================================================================
+  ASCII ART - VERSIÓN 1.0
+  ------------------------------------------------------------------------
+  
+  Generado el: 2025-08-2 de agosto
+  Autor: [Elezar]
+  Uso: Decoración/arte digital
+  ========================================================================
+  
+ MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM
+MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM
+MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM
+MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMWMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM
+MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMNOddkkddkkO000KXXNNWWMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMWWNWMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM
+MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMNo.  .........''',;::ccllooddx0NWMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMNk:,oXMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM
+MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMNk,.. ....:x0O0000000000OOOOOOOxo0WMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMKo;. 'OMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM
+MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMWWx. .... 'dNMMMMMMMMMMMMMMMMMMMMWooNMMWWMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMNOldXk''kMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM
+MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMWOoc....... 'lddxddxxxxxxxxddxxxdddc'c000KKdcllllllllllooooooodddddddddxxxxxxxxkkkkkkkOOOOOOOOO00ol0WMWx;xMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM
+MMMMMMNK000000000000000000000000000000000000000000000000000Od,  .. ......... ..        ....... ......''..                .....................................,loll;'xMMMMMMMMMMMMMMMMMMMMWWWWWWWWMMMMMM
+MMMMMWd.........................................................................................................................................................'....,ccclllllllllllllllcc::;:cc:xWMMMMM
+MMMMMNl................................................................................................ .................................................. ...................................,'.oNMMMMM
+MMMMMNl............................................................................................... .......................................... ...........;xKKKO;..l0XXXXXXXXXXXXXXXXKK000O00OXWMMMMM
+MMMMMWo........................................................................................ ..,:cc:'....................''''',,,,;;;;;;::::cccccllllloooONWMMMNOxOXWMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM
+MMMMMWd.......................................... ...,;::cclcc;............. ............. ....'dKXWWMWKkxkkkkOOO000000KKKKKXXXXXNNNNNNWWWWWWMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM
+MMMMMMk. .. ..............................  ..';coxOKXNWWMMMMMNO,.......... ..... .............oWWWMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM
+MMMMMM0, ...............................';lok0XNWMMMMMMMMMMMMMMNl........c;.:xOOd,...  ........oWMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM
+MMMMMMX:....................... ..';cdk0XWMMMWWWMMMMMMMMMMMMMMNd....... :Kx:0WWMWx. ....... . .oNWMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM
+MMMMMMWo................. ..';lok0XWMMMMMMMMMMMMMMMMMMMMMMMMMKc.........'lkdkKK0Oc........... ;0MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM
+MMMMMMMO' ..... ... ..';cox0XWMMMMMMMMMMMMMMMMMMMMMMMMMMWMMWk,. .. ..'d0KKXNXXXXXXo. .... ... ;KMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM
+MMMMMMMXc...   ..,cox0XNMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMNd.........oWWMMMMMMMMMMO' ........ ,OMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM
+MMMMMMMMO;',:lxOKNWMMMMMMMWMMMMMMMMMMMMMMMMMMMMMMMMMMMMMWKc........;d0WMMMMMMMMMMMX; ..........xMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM
+MMMMMMMMWXXNWMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMWk,........lXWMMMMMMMMMMMMMWo.......... cXMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM
+MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMWNd. .......dNWWMMMMMMMMMMMMMMO' ........ .kWMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM
+MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMNOolc;,...:KWWMMMMMMMMMMMMMMMXc...........:KMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM
+MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMWWXK0kONWMMMMMMMMMMMMMMMMMk. ..........oNMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM
+MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMWMNc.......... .kWMMWMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM
+MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM0, ......';cdKWMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM
+MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMWk;,;cox0XNWWMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM
+MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMWNNNWMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM
+MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM
+MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM
+MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM
+MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM
+MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM
+ 
+  ========================================================================
+--> 
+
+
+</div>
+    <div id="intro" class="intro">
+        <div class="intro-content">
+            <h1>Bienvenidos</h1>
+            <p>Estamos preparando todo para ti</p>
+            <div class="loading-container">
+                <div class="loading-bar" id="loadingBar"></div>
+            </div>
+            <div class="loading-percentage" id="loadingPercentage">0%</div>
+            <div class="loading-status" id="loadingStatus">Inicializando sistema...</div>
+        </div>
+    </div>
+
+    <header class="fixed-header">
+        <div class="logo"><a href="#" class="logo-link"id="logo-secreto">
+           <div class="glass"> <img src="jew.png-removebg-preview.png" 
+                 alt="Logo Joyas Bella"
+                 style="height: 36px;"></div>
+                 
+        </a></div>
+        
+        <nav>
+            <ul>
+                <li></li>
+                <li><a href="#pers">personalizados</a></li>
+                <li><a href="#mi-seccion">visitamos</a></li>
+                <li><a href="#" class="cart-btn" id="open-cart">Carrito(<span id="cart-count">0</span>)</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <div class="fondo-animado"></div>
+
+    <div class="container">
+        <h1>Nuestro catalogo de joyas</h1>
+        <br>
+        <!-- Lista de productos -->
+        <div class="products" id="product-list">
+            <!-- Productos generados dinámicamente con JavaScript -->
+        </div>
+
+        <!-- Página de detalle -->
+        <div class="product-detail" id="product-detail">
+            <div class="detail-container">
+                <div class="detail-images">
+                    <div class="main-image">
+                        <img id="detail-main-img" src="" alt="">
+                    </div> 
+                </div>
+                <!-- Visor Modal para imagen en grande -->
+                <div id="image-modal" class="image-modal">
+                    <span class="close-modal">×</span>
+                    <img class="modal-content" id="img-modal-view">
+                </div>
+
+                <div class="thumbnail-list" id="thumbnail-list">
+                    <!-- Miniaturas se agregan dinámicamente -->
+                </div>
+
+                <div class="detail-info">
+                    <h2 id="detail-title"></h2>
+                    <div class="product-price" id="detail-price"></div>
+
+                    <p id="detail-description"></p>
+                    <div class="product-options">
+                        <label for="quantity">Cantidad:</label>
+                        <select id="quantity">
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                            <option value="4">4</option>
+                            <option value="5">5</option>
+                        </select>
+                    </div>
+                    <div class="product-actions">
+                        
+                        <button id="add-to-cart-detail" class="add-to-cart">
+  <strong>agregar al cariito</strong>
+  <div id="container-stars">
+    <div id="stars"></div>
+  </div>
+
+  <div id="glow">
+    <div class="circle"></div>
+    <div class="circle"></div>
+  </div>
+</button>
+                    </div>
+                    <div class="back-btn gradient-animate" id="back-btn"> ← Volver a productos</div>
+                </div>
+            </div>
+            
+            <!-- Productos relacionados -->
+            <div class="related-products">
+                <div class="title">Productos similares</div>
+                <div class="listProduct" id="related-products"></div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Carrito de compras -->
+    <div class="overlay" id="overlay"></div>
+    <div class="cart-modal" id="cart-modal">
+        <span class="close-cart" id="close-cart">×</span>
+        <h2>Tu Carrito</h2>
+        <div id="cart-items"></div>
+        <div class="cart-total">
+            Total: <span id="cart-total">$0.00</span>
+        </div>
+        <button class="checkout-btn" id="checkout-btn">Proceder al pago</button>
+    </div>
+
+    <!-- Botón de WhatsApp, Instagram y Facebook -->
+        
+    <a href="https://wa.me/78590128" class="whatsapp-btn">escribenos</a>
+
+
+
+    <script>
+        
+        // Datos de productos (50 productos)
+        const products = {    
+            1: { id: 1, name: "argollas Arracadas", price: 3.50, image: "venta/argollas_arracadas_de_cristales2.jpg",  additionalImages: [
+                "venta/cristales1.jpg",
+            ], description: "argollas Arracadas de cristales." },
+            2: { id: 2, name: "Aritos de fresa", price: 2.75, image: "venta/Aritos_enchapados_de_fresa.jpg",   description: "Aritos de fresa enchapados." },
+            3: { id: 3, name: "colgantes para telefonos", price: 1.00, image: "venta/charm_flores1.jpg",additionalImages: [
+                "venta/charm_flores2.jpg",
+                "venta/charm_flores3.jpg"
+            ],  description: "flores de personalisada para celulares." },
+            4: { id: 4, name: "colar de serpiente", price: 3.50, image: "venta/collar_con_serpiente2.jpg",additionalImages: [
+                "venta/collar_con_serpiente1.jpg",
+            ], description: "collares de serpiente." },
+            5: { id: 5, name: "pulseras de corazon", price: 5.00, image: "venta/collar_corazones_compartidos1.jpg",additionalImages: [
+                "venta/collar_corazones_compartidos2.jpg",
+            ], description: "pulseras para parejas ." },
+            6: { id: 6, name: "collares de araña", price: 2.50, image: "venta/collar_de_araña.jpg", description: " collar de arraña." },
+            7: { id: 7, name: "collar blanco y negro", price: 3.00, image: "venta/collar_blanco_y_negro1.jpg",additionalImages: [
+                "venta/collar_blanco_y_negro2.jpg",
+            ], description: "collar blanco y negro." },
+            8: { id: 8, name: "collares de rosas", price: 1.25, image: "venta/collar_con_rosa1.jpg",additionalImages: [
+                "venta/collar_con_rosa2.jpg",
+            ], description: "collares de rosas para evetos  regalos ." },
+            9: { id: 9, name: "pullseras con stilo coquette", price: 3.00, image: "venta/collar_coquette1.jpg",additionalImages: [
+                "venta/collar_coquette2.jpg",
+                "venta/collar_coquette3.jpg",
+            ], description: "pullseras con estilo coquette." },
+            10: { id: 10, name: "collares de Orquidas ", price: 8.00, image: "venta/orquidea_negra1.jpg",additionalImages: [
+                "venta/orquidea_negra_y_morada1.jpg",
+                "venta/orquidea_negra2.jpg",
+                "venta/orquidea_Verde1.jpg",
+                "venta/orquidea_Verde2.jpg",
+                "venta/orquidea_con_cadena_de_acero2.jpg",
+            ], description: "orquidia negra con cadena artesanal , orquidea de cadena de acero $9.00 ." },
+            11: { id: 11, name: "collares de ceresas", price: 2.75, image: "venta/collar_de_cereza1.jpg",additionalImages: [
+                "venta/collar_de_cereza2.jpg",
+            ], description: "collares de ceresas." },
+            12: { id: 12, name: "collar de conchita", price: 2.75, image: "venta/collar_de_gonchita.jpg", description: "collar de conchita para ir la playa." },
+            13: { id: 13, name: "collar de libelula", price: 2.75, image: "venta/collar_de_libelula1.jpg",additionalImages: [
+                "venta/collar_de_libelula2.jpg",
+            ], description: "." },
+            14: { id: 14, name: "collar de perlas trensado", price: 3.00, image: "venta/collar_de_perlas_trensado.jpg", description: "collar con estilo de perlas trensado . Elegante." },
+            15: { id: 15, name: "collar de perlas ", price: 3.50, image: "venta/collar_de_perlas1.jpg",additionalImages: [
+                "venta/collar_de_perlas2.jpg",
+            ], description: "collar con perlas blancas ." },
+            16: { id: 16, name: "collares con perlas de pluma", price: 3.50, image: "venta/collar_unisex_perlas_con_pluma1.jpg",additionalImages: [
+                "venta/collar_unisex_perlas_con_pluma2.jpg",
+                "venta/collar_unisex_perlas_con_pluma3.jpg",
+            ], description: "collarar con perlas y pluma." },
+            17: { id: 17, name: "collar de tulipan", price: 2.50, image: "venta/collar_de_tulipan.jpg", description: "collar de tulipan , con flores de diferente color cada una." },
+            18: { id: 18, name: "collar de esposas ", price: 2.75, image: "venta/collar_esposas_de_acero.jpg", description: "collar con cadena de oro de esposas para parejas." },
+            19: { id: 19, name: "collar de hello kitty", price: 2.75, image: "venta/collar_hello_kitty.jpg", description: "collar de hello kitty y 2 pares por 5.50." },
+            20: { id: 20, name: "collar luna vintage", price: 2.75, image: "venta/collar_luna_vintage.jpg", description: "collar de luna con estilo vintage perfecto para ocaciones especiales ." },
+            21: { id: 21, name: "collares de piedra picada", price: 3.50, image: "venta/collar_piedra_picada.jpg",additionalImages: [
+                "venta/collar_piedra_picada2.jpg",
+            ],description: "collar con piedra picada ." },
+            22: { id: 22, name: "collar tulipan trensado", price: 3.00, image: "venta/collar_tulipan_trensado1.jpg", description: "collar de tulipan trensado ." },
+            23: { id: 23, name: "collar de tulipan", price: 3.00, image: "venta/collar_tulipan.jpg", description: "collar de tulipan rojo y rosado." },
+            24: { id: 24, name: "collar y aritos", price: 5.00, image: "venta/conjunto_campanita1.jpg",additionalImages: [
+                "venta/conjunto_flores_campanita2.jpg",
+            ], description: " conjunto de flor companita $5.00 collar $3.00 aritos$2.00 ambos de pueden comprar por separado ." },
+            25: { id: 25, name: "collar y aritos de fresa", price: 3.50, image: "venta/conjunto_fresa.jpg", description: "conjunto de collar y aritos de fresa5.50$ el par , aritos $2.00 ." },
+            26: { id: 26, name: "pulsera y aritos de tulipan", price: 2.00, image: "venta/conjunto_tulipan.jpg", description: "pulsera y aritos de tulipam $3.00 aritos pulsera $2.50." },
+            27: { id: 27, name: "pulseras con estrellas ", price: 3.00, image: "venta/estrellas_compartidas.jpg", description: "conjunto de estrellas para compartir ." },
+            28: { id: 28, name: "collar estilo hawaiana", price: 2.00, image: "venta/flor_hawaiana1.jpg",additionalImages: [
+                "venta/flor_hawaiana2.jpg",
+                "venta/flor_hawaiana3.jpg",
+                "venta/flor_hawaiana4.jpg",
+            ], description: "coollares con estilos de flores hawaiana ." },
+            29: { id: 29, name: "collar de perlas con flores", price: 2.50, image: "venta/perlas_con_flores1.jpg",additionalImages: [
+                "venta/perlas_con_flores2.jpg",
+            ], description: "." },
+            30: { id: 30, name: "pulera de perlas trensadas", price: 3.00, image: "venta/perlas_trensadas_de_flores1.jpg",additionalImages: [
+                "venta/perlas_trensadas_de_flores2.jpg",
+            ], description: "pulsera de perlas trensadas con tematica de flores de jardin." },
+            31: { id: 31, name: "pulsera de calavera", price: 2.50, image: "venta/pulcera_calaveras.jpg", description: "pulsera de calavera." },
+            32: { id: 32, name: "pulsera de estrella trensada", price: 2.50, image: "venta/pulcera_estrella_trensadas1.jpg",additionalImages: [
+                "venta/pulcera_estrella_trensadas2.jpg",
+                "venta/pulcera_estrella_trensadas3.jpg",
+                "venta/pulcera_estrella_trensadas4.jpg",
+                "venta/pulcera_estrella_trensadas5.jpg",
+            ], description: "pulsera de estrellas trensadas perfecto para regalos ." },
+            33: { id: 33, name: "pullsera blanco y rosado", price: 2.00, image: "venta/pulcera_rosa.jpg", description: "pulsera blanco y rosado." },
+            34: { id: 34, name: "pulsera blanca trensada", price: 2.00, image: "venta/pulcera_trensada1.jpg",additionalImages: [
+                "venta/pulcera_trensada2.jpg",
+            ],  description: "pulsera con perlas blancas  trensadas ." },
+            35: { id: 35, name: "pulceras para compartir", price: 3.00, image: "venta/pulceras_compartidas2.jpg",additionalImages: [
+                "venta/pulceras_compartidas1.jpg",
+            ],  description: "pulceras de corazon para pajeras para compartir ." },
+            36: { id: 36, name: "pulceras de corazon", price: 3.00, image: "venta/pulceras_corazon2.jpg",additionalImages: [
+                "venta//pulceras_corazon1.jpg",
+            ], description: "pulceras de corazon para compartir ." },
+            37: { id: 37, name: "pulceras de cereza", price: 3.00, image: "venta/pulceras_de_cereza.jpg", description: "pulseras de corrazon para compartir ." },
+            38: { id: 38, name: "pulceras de tulipanes", price: 3.00, image: "venta/tulipanes_compartidos1.jpg",additionalImages: [
+                "venta/tulipanes_compartidos2.jpg",
+            ], description: "pulceras con tematica de tulipanes para compatir en pareja." },
+            39: { id: 39, name: "pulsera de perlas mixtas", price: 2.75, image: "venta/pulceras_de_cristales1.jpg", additionalImages: [
+                "venta/pulceras_de_cristales6.jpg",
+                "venta/pulceras_de_cristales3.jpg",
+                "venta/pulceras_de_cristales4.jpg",
+                "venta/pulceras_de_cristales5.jpg",
+                "venta/pulceras_de_cristales7.jpg",
+            ],description: "pulseras  de perlitas y cristales." },
+        };
+
+        // Carrito
+        let cart = [];
+        let currentProductId = null;
+
+        // Elementos del DOM
+        const productList = document.getElementById('product-list');
+        const productDetail = document.getElementById('product-detail');
+        const cartModal = document.getElementById('cart-modal');
+        const overlay = document.getElementById('overlay');
+        const openCartBtn = document.getElementById('open-cart');
+        const closeCartBtn = document.getElementById('close-cart');
+        const cartItemsContainer = document.getElementById('cart-items');
+        const cartTotal = document.getElementById('cart-total');
+        const cartCount = document.getElementById('cart-count');
+        const backBtn = document.getElementById('back-btn');
+        const checkoutBtn = document.getElementById('checkout-btn');
+        const relatedProductsContainer = document.getElementById('related-products');
+        const modal = document.getElementById("image-modal");
+        const modalImg = document.getElementById("img-modal-view");
+        const closeModal = document.querySelector(".close-modal");
+        const mainImg = document.getElementById("detail-main-img");
+
+        // Modal zoom de imagen
+        mainImg.addEventListener("click", () => {
+            if (mainImg.src) {
+                modal.style.display = "block";
+                modalImg.src = mainImg.src;
+            }
+        });
+
+        closeModal.addEventListener("click", () => {
+            modal.style.display = "none";
+        });
+
+        window.addEventListener("click", (e) => {
+            if (e.target === modal) {
+                modal.style.display = "none";
+            }
+        });
+
+
+
+
+        // Generar productos en la página aqui los botones dinamicos 
+        function renderProducts() {
+            productList.innerHTML = '';
+            for (const id in products) {
+                const product = products[id];
+                const productCard = document.createElement('div');
+                productCard.className = 'product-card';
+                productCard.setAttribute('data-id', product.id);
+                productCard.innerHTML = `
+                    <div class="product-image">
+                        <img src="${product.image}" alt="${product.name}">
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-title">${product.name}</h3>
+                        <div class="product-price">$${product.price.toFixed(2)}</div>
+                        <div class="product-actions">                                     
+                          
+                            <button class="view-details">Ver más</button>
+                        </div>
+                    </div>
+                `;
+                productList.appendChild(productCard);
+            }
+        }
+
+        // Mostrar detalle del producto
+        function showProductDetail(productId) {
+            const product = products[productId];
+            currentProductId = productId;
+
+            document.getElementById('detail-title').textContent = product.name;
+            document.getElementById('detail-price').textContent = `$${product.price.toFixed(2)}`;
+            document.getElementById('detail-description').textContent = product.description;
+            document.getElementById('detail-main-img').src = product.image;
+            document.getElementById('detail-main-img').alt = product.name;
+
+            // Generar miniaturas
+            const thumbnailList = document.getElementById('thumbnail-list');
+            thumbnailList.innerHTML = '';
+            const mainThumbnail = document.createElement('img');
+            mainThumbnail.src = product.image;
+            mainThumbnail.alt = `${product.name} - Principal`;
+            mainThumbnail.className = 'gallery-thumbnail active';
+            mainThumbnail.addEventListener('click', () => {
+                document.getElementById('detail-main-img').src = product.image;
+                document.querySelectorAll('.gallery-thumbnail').forEach(t => t.classList.remove('active'));
+                mainThumbnail.classList.add('active');
+            });
+            thumbnailList.appendChild(mainThumbnail);
+
+            if (product.additionalImages && product.additionalImages.length > 0) {
+                product.additionalImages.forEach((img, index) => {
+                    const thumbnail = document.createElement('img');
+                    thumbnail.src = img;
+                    thumbnail.alt = `${product.name} - Vista ${index + 1}`;
+                    thumbnail.className = 'gallery-thumbnail';
+                    thumbnail.addEventListener('click', () => {
+                        document.getElementById('detail-main-img').src = img;
+                        document.querySelectorAll('.gallery-thumbnail').forEach(t => t.classList.remove('active'));
+                        thumbnail.classList.add('active');
+                    });
+                    thumbnailList.appendChild(thumbnail);
+                });
+            }
+
+            const addToCartDetailBtn = document.getElementById('add-to-cart-detail');
+            addToCartDetailBtn.onclick = () => {
+                const quantity = parseInt(document.getElementById('quantity').value);
+                addToCart(productId, quantity);
+            };
+
+            showRelatedProducts(productId);
+            productList.style.display = 'none';
+            productDetail.style.display = 'block';
+        }
+
+        // Mostrar productos relacionados
+        function showRelatedProducts(currentProductId) {
+            relatedProductsContainer.innerHTML = '';
+            const relatedProducts = Object.values(products)
+                .filter(product => product.id != currentProductId)
+                .sort(() => 0.5 - Math.random())
+                .slice(0, 4);
+            relatedProducts.forEach(product => {
+                const productElement = document.createElement('a');
+                productElement.href = '#';
+                productElement.className = 'item';
+                productElement.innerHTML = `
+                    <img src="${product.image}" alt="${product.name}">
+                    <h2>${product.name}</h2>
+                    <div class="price">$${product.price.toFixed(2)}</div>
+                `;
+                productElement.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    showProductDetail(product.id);
+                });
+                relatedProductsContainer.appendChild(productElement);
+            });
+        }
+
+        // Volver a la lista de productos
+        backBtn.addEventListener('click', () => {
+            productDetail.style.display = 'none';
+            productList.style.display = 'grid';
+        });
+
+        // Añadir producto al carrito
+        function addToCart(productId, quantity) {
+            const product = products[productId];
+            const existingItem = cart.find(item => item.id === productId);
+            if (existingItem) {
+                existingItem.quantity += quantity;
+            } else {
+                cart.push({
+                    id: productId,
+                    name: product.name,
+                    price: product.price,
+                    image: product.image,
+                    quantity: quantity
+                });
+            }
+            updateCart();
+            const notification = document.createElement('div');
+            notification.style.position = 'fixed';
+            notification.style.bottom = '20px';
+            notification.style.left = '50%';
+            notification.style.transform = 'translateX(-50%)';
+            notification.style.backgroundColor = '#2ecc71';
+            notification.style.color = 'white';
+            notification.style.padding = '10px 20px';
+            notification.style.borderRadius = '4px';
+            notification.style.boxShadow = '0 2px 10px rgba(0,0,0,0.2)';
+            notification.style.zIndex = '1000';
+            notification.style.animation = 'fadeIn 0.3s, fadeOut 0.3s 2s forwards';
+            notification.textContent = `Se añadió ${quantity} ${product.name} al carrito`;
+            document.body.appendChild(notification);
+            setTimeout(() => {
+                notification.remove();
+            }, 2500);
+        }
+
+        // Actualizar el carrito
+        function updateCart() {
+            cartItemsContainer.innerHTML = '';
+            let total = 0;
+            if (cart.length === 0) {
+                cartItemsContainer.innerHTML = '<div class="empty-cart">Tu carrito está vacío</div>';
+            } else {
+                cart.forEach(item => {
+                    const itemTotal = item.price * item.quantity;
+                    total += itemTotal;
+                    const cartItem = document.createElement('div');
+                    cartItem.className = 'cart-item';
+                    cartItem.innerHTML = `
+                        <div class="cart-item-image">
+                            <img src="${item.image}" alt="${item.name}">
+                        </div>
+                        <div class="cart-item-info">
+                            <div class="cart-item-title">${item.name}</div>
+                            <div class="cart-item-price">$${item.price.toFixed(2)} c/u</div>
+                            <div class="cart-item-actions">
+                                <button class="quantity-btn minus" data-id="${item.id}">-</button>
+                                <span class="cart-item-quantity">${item.quantity}</span>
+                                <button class="quantity-btn plus" data-id="${item.id}">+</button>
+                            </div>
+                            <button class="remove-item" data-id="${item.id}">Eliminar</button>
+                        </div>
+                    `;
+                    cartItemsContainer.appendChild(cartItem);
+                });
+            }
+            cartTotal.textContent = `$${total.toFixed(2)}`;
+            cartCount.textContent = cart.reduce((sum, item) => sum + item.quantity, 0);
+            document.querySelectorAll('.remove-item').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const productId = parseInt(e.target.getAttribute('data-id'));
+                    removeFromCart(productId);
+                });
+            });
+            document.querySelectorAll('.quantity-btn.minus').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const productId = parseInt(e.target.getAttribute('data-id'));
+                    updateQuantity(productId, -1);
+                });
+            });
+            document.querySelectorAll('.quantity-btn.plus').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const productId = parseInt(e.target.getAttribute('data-id'));
+                    updateQuantity(productId, 1);
+                });
+            });
+        }
+
+        // Eliminar producto del carrito
+        function removeFromCart(productId) {
+            cart = cart.filter(item => item.id !== productId);
+            updateCart();
+        }
+
+        // Actualizar cantidad de producto
+        function updateQuantity(productId, change) {
+            const item = cart.find(item => item.id === productId);
+            if (item) {
+                item.quantity += change;
+                if (item.quantity <= 0) {
+                    removeFromCart(productId);
+                } else {
+                    updateCart();
+                }
+            }
+        }
+
+        // Eventos de los productos
+        productList.addEventListener('click', (e) => {
+            const productCard = e.target.closest('.product-card');
+            const addToCartBtn = e.target.closest('.add-to-cart');
+            const viewDetailsBtn = e.target.closest('.view-details');
+            if (addToCartBtn) {
+                e.preventDefault();
+                const productId = parseInt(productCard.getAttribute('data-id'));
+                addToCart(productId, 1);
+                return;
+            }
+            if (viewDetailsBtn) {
+                e.preventDefault();
+                const productId = parseInt(productCard.getAttribute('data-id'));
+                showProductDetail(productId);
+                return;
+            }
+            if (productCard && !addToCartBtn && !viewDetailsBtn) {
+                e.preventDefault();
+                const productId = parseInt(productCard.getAttribute('data-id'));
+                showProductDetail(productId);
+            }
+        });
+
+        // Abrir carrito
+        openCartBtn.addEventListener('click', () => {
+            cartModal.classList.add('active');
+            overlay.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        });
+
+        // Cerrar carrito
+        closeCartBtn.addEventListener('click', closeCart);
+        overlay.addEventListener('click', closeCart);
+
+        function closeCart() {
+            cartModal.classList.remove('active');
+            overlay.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        // Proceder al pago
+        checkoutBtn.addEventListener('click', () => {
+            if (cart.length === 0) {
+                alert('Tu carrito está vacío');
+                return;
+            }
+        
+            console.log('Productos en el carrito:', cart);
+        });
+
+        // Inicializar la página
+        document.addEventListener('DOMContentLoaded', () => {
+            renderProducts();
+            updateCart();
+            const whatsappBtn = document.querySelector('.whatsapp-btn');
+            setTimeout(() => {
+                whatsappBtn.style.transform = 'scale(1.1)';
+                setTimeout(() => {
+                    whatsappBtn.style.transform = '';
+                }, 300);
+            }, 1000);
+        });
+
+        // Animación de botones de redes sociales
+        document.addEventListener('DOMContentLoaded', () => {
+            const buttons = document.querySelectorAll('.whatsapp-btn, .instagram-btn, .facebook-btn');
+            setTimeout(() => {
+                buttons.forEach((btn, index) => {
+                    setTimeout(() => {
+                        btn.style.transform = 'scale(1.1)';
+                        btn.style.transition = 'transform 0.3s ease';
+                        setTimeout(() => {
+                            btn.style.transform = '';
+                        }, 300);
+                    }, index * 200);
+                });
+            }, 800);
+        });
+
+        // Animación de carga
+        document.addEventListener('DOMContentLoaded', function() {
+            const loadingBar = document.getElementById('loadingBar');
+            const loadingPercentage = document.getElementById('loadingPercentage');
+            const loadingStatus = document.getElementById('loadingStatus');
+            const intro = document.getElementById('intro');
+            const contenido = document.getElementById('contenido');
+            let progress = 0;
+            const statusMessages = [
+                "Inicializando sistema...",
+                "Cargando recursos...",
+                "Preparando contenido...",
+                "Optimizando experiencia...",
+                "Finalizando...",
+                "¡Listo!"
+            ];
+            const interval = setInterval(() => {
+                progress += Math.random() * 5 + 1;
+                if (progress > 100) progress = 100;
+                loadingBar.style.width = `${progress}%`;
+                loadingPercentage.textContent = `${Math.floor(progress)}%`;
+                if (progress < 20) {
+                    loadingStatus.textContent = statusMessages[0];
+                } else if (progress < 40) {
+                    loadingStatus.textContent = statusMessages[1];
+                } else if (progress < 60) {
+                    loadingStatus.textContent = statusMessages[2];
+                } else if (progress < 80) {
+                    loadingStatus.textContent = statusMessages[3];
+                } else if (progress < 100) {
+                    loadingStatus.textContent = statusMessages[4];
+                } else {
+                    loadingStatus.textContent = statusMessages[5];
+                }
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        intro.style.opacity = '0';
+                        setTimeout(() => {
+                            intro.style.display = 'none';
+                            contenido.style.animation = 'fadeInUp 1s ease-out forwards';
+                        }, 800);
+                    }, 800);
+                }
+            }, 100);
+        });
+
+         const logo = document.getElementById('logo-secreto');
+    let clickCount = 0;
+    let timer = null;
+    const clicksNecesarios = 5;  // Clics requeridos
+    const tiempoLimite = 2000;   // 2 segundos para completar los clics
+
+    logo.addEventListener('click', (e) => {
+        e.preventDefault(); // Evita que el enlace se active con un solo clic
+        
+        clearTimeout(timer); // Reinicia el temporizador en cada clic
+        clickCount++;
+
+        // Opcional: Feedback visual (ej.: cambio de opacidad)
+        logo.style.opacity = `${1 - (clickCount * 0.1)}`;
+
+        // Si se alcanzan los clics necesarios
+        if (clickCount >= clicksNecesarios) {
+            window.location.href = "secreto.html"; // Redirige al secreto
+        }
+
+        // Reinicia el contador si no hay clics en el tiempo límite
+        timer = setTimeout(() => {
+            clickCount = 0;
+            logo.style.opacity = "1"; // Restaura la opacidad
+        }, tiempoLimite);
+    });
+  
+    </script>
+   
+        
+<footer class="footer-animado">
+  <div class="container">
+    <div class="footer-content">
+      <div class="footer-column"id="mi-seccion">
+        <h1>Jewel-ixsv <span></span></h1>
+        <h2><p>catalogo online  y accesorios únicos para cada ocasión.😘 </p></h2>
+        <div class="social-links">
+            <ul>
+                  <li><a href="#">visitamos en nuestras redes sociales😃</a></li>
+            </ul>
+            <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+          <a href="https://www.instagram.com/jewel.ixsv?igsh=NGtrYmszZmR0Y2Fk" target="_blank"><i class="fab fa-instagram"></i></a>
+          <a href="https://www.facebook.com/share/1AhJJpxrBy/" target="_blank"><i class="fab fa-facebook-f"></i></a>
+        </div>
+      </div>
+
+       <div class="footer-column" id="pers">
+                    <h1>personalizados😀👍</h1>
+                    <h2><p>si quieres que algunos de nuestros productos tenga un estilo propio y unico . puedes escribirnos a nuestro whatsapp y dicirnos cual quieres que personalisar no dudes en escribirnos </p></h2>
+                   
+                </div>
+
+      <div class="footer-column">
+           <h2>gracias por visitarnos</h2>
+            <ul>
+                  <li><a href="Captura de pantalla 2025-07-06 171905.png"></a>  <!-- From Uiverse.io by Novaxlo --> 
+<div class="capybaraloader">
+  <div class="capybara">
+    <div class="capyhead">
+      <div class="capyear">
+        <div class="capyear2"></div>
+      </div>
+      <div class="capyear"></div>
+      <div class="capymouth">
+        <div class="capylips"></div>
+        <div class="capylips"></div>
+      </div>
+      <div class="capyeye"></div>
+      <div class="capyeye"></div>
+    </div>
+    <div class="capyleg"></div>
+    <div class="capyleg2"></div>
+    <div class="capyleg2"></div>
+    <div class="capy"></div>
+  </div>
+  <div class="loader">
+    <div class="loaderline"></div>
+  </div></li>
+            </ul>
+   
+</div>
+
+      </div>
+
+      <div class="footer-column">
+        <h4>-- </h4>
+       
+    
+
+   <footer class="">
+    <p>&copy; 2025 Jewel  - Todos los derechos reservados</p>
+      <hr>
+</footer>
+</footer>
+</div>
+</body>
+</html>
